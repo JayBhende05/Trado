@@ -13,6 +13,10 @@ console.log("Hello")
 app.use('/api/v1/order', orderRouter)
 app.use('/api/v1/depth', depthRouter)
 
+app.get('/health', (req, res) => {
+    res.json({ status: "OK" })
+})
+
 app.listen(3001, () => {
     console.log("Server is running on port 3001");
 });

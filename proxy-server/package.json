@@ -4,7 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "npx tsc -b",
+    "dev": "npm run build && node dist/server.js",
+    "start-proxy-server": "node dist/server.js"
   },
   "keywords": [],
   "author": "",

@@ -64,7 +64,7 @@ app.get("/api/v1/tickers", async (req: Request, res: Response) => {
 
 app.get("/api/v1/ticker", async (req: Request, res: Response) => {
   try {
-		  const symbol = req.query.symbol as string;
+    const symbol = req.query.symbol as string;
 
     if (!symbol) {
       return res.status(400).json({
@@ -175,9 +175,9 @@ app.get("/api/v1/trades", async (req: Request, res: Response) => {
 app.get("/api/v1/klines", async (req: Request, res: Response) => {
   try {
     const symbol = req.query.symbol as string;
-		const interval = req.query.interval as string;
-		const startTime = req.query.startTime as string;
-		const endTime = req.query.endTime as string;
+    const interval = req.query.interval as string;
+    const startTime = req.query.startTime as string;
+    const endTime = req.query.endTime as string;
 
     if (!symbol && !interval) {
       return res.status(400).json({
@@ -218,16 +218,16 @@ app.get("/api/v1/klines", async (req: Request, res: Response) => {
 
 
 
-app.get('/health', (req: Request ,res: Response) => {
+app.get('/health', (req: Request, res: Response) => {
 
-	res.status(200).json({
-		message : "Server is Running"
-	})
+  res.status(200).json({
+    message: "Server is Running"
+  })
 });
 
 
-app.listen( port , ()=>{
-	console.log(`Proxy Server is live on http://localhost:${port}`);
+app.listen(port, () => {
+  console.log(`Proxy Server is live on http://localhost:${port}`);
 }
 );
 

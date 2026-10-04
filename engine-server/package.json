@@ -7,7 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "npx tsc -b",
     "start": "node build/server.js",
-    "dev": "npm run build && node build/server.js"
+    "dev": "npm run build && node build/server.js",
+    "start-engine-server": "node build/server.js"
   },
   "keywords": [],
   "author": "",
