@@ -1,6 +1,7 @@
 version: "3.8"
 
 services:
+
   timescaledb:
     image: timescale/timescaledb:latest-pg16
     container_name: timescaledb
@@ -18,7 +19,67 @@ services:
     container_name: redis
     ports:
       - "6379:6379"
-    
+
+  api-server:
+    build:
+      context: ../api-server
+    container_name: api-server
+    depends_on:
+      - redis
+      - timescaledb
+    ports:
+      - "3000:3000"
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      DATABASE_HOST: timescaledb
+      DATABASE_PORT: 5432
+
+  engine-server:
+    build:
+      context: ../engine-server
+    container_name: engine-server
+    depends_on:
+      - redis
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+
+  orderbook-server:
+    build:
+      context: ../orderbook-server
+    container_name: orderbook-server
+    depends_on:
+      - redis
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+
+  ws-server:
+    build:
+      context: ../ws-server
+    container_name: ws-server
+    depends_on:
+      - redis
+    ports:
+      - "3002:3002"
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+
+  database-processor:
+    build:
+      context: ../database-processor
+    container_name: database-processor
+    depends_on:
+      - redis
+      - timescaledb
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      DATABASE_HOST: timescaledb
+      DATABASE_PORT: 5432
+
   pgadmin:
     image: dpage/pgadmin4
     container_name: pgadmin
