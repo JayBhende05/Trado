@@ -6,8 +6,8 @@ export type proccessMessage = {
         type: "CREATE_ORDER",
         data: {
             userId: string,
-            price: number,
-            quantity: number,
+            price: string,     // decimal string, e.g. "60000.50"
+            quantity: string,  // decimal string, e.g. "0.001"
             side: "BUY" | "SELL",
             market: string
         }
@@ -26,8 +26,8 @@ export type proccessMessage = {
 
 export interface UserBalance {
     [key: string]: {
-        available: number;
-        locked: number;
+        available: bigint; // USDT: paise (2dp), BTC: 8dp
+        locked: bigint;
     }
 }
 
@@ -36,10 +36,10 @@ export type SendMessageToAPI = {
     status: "SUCCESS" | "FAILED";
     payload: {
         orderId: string;
-        executedQty: number;
+        executedQty: string;
         fills: {
             price: string;
-            qty: number;
+            qty: string;
             tradeId: number;
         }[];
     }

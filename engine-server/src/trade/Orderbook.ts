@@ -1,6 +1,7 @@
 
 
 import { Order, Fill } from "../types/orderbook.types"
+import { formatUnits, notional, PRICE_DECIMALS, QTY_DECIMALS } from "../money"
 
 export class Orderbook {
     bids: Order[];
@@ -8,15 +9,15 @@ export class Orderbook {
     baseAsset: string;
     quoteAsset: string;
     lastTradeId: number;
-    currentPrice: number;
+    currentPrice: bigint;
 
-    constructor(baseAsset: string, bids: Order[], asks: Order[], lastTradeId: number, currentPrice: number) {
+    constructor(baseAsset: string, bids: Order[], asks: Order[], lastTradeId: number, currentPrice: bigint) {
         this.bids = bids;
         this.asks = asks;
         this.baseAsset = baseAsset;
         this.quoteAsset = "USDT"
         this.lastTradeId = lastTradeId || 0;
-        this.currentPrice = currentPrice || 0;
+        this.currentPrice = currentPrice;
     }
 
     ticker() {
@@ -25,7 +26,7 @@ export class Orderbook {
 
 
     addOrder(order: Order): {
-        executedQty: number,
+        executedQty: bigint,
         fills: Fill[]
     } {
 
@@ -61,9 +62,9 @@ export class Orderbook {
         }
     }
 
-    matchAsks(order: Order): { fills: Fill[]; executedQty: number } {
+    matchAsks(order: Order): { fills: Fill[]; executedQty: bigint } {
         const fills: Fill[] = [];
-        let executedQty = 0;
+        let executedQty = 0n;
         console.log("Matching of Asks Started")
 
         for (let i = 0; i < this.asks.length; i++) {
@@ -71,13 +72,16 @@ export class Orderbook {
             if (!ask) continue;
 
             const remainingAskQty = ask.quantity - ask.filled;
-            if (ask.price <= order.price && executedQty < order.quantity && remainingAskQty > 0) {
-                const filledQty = Math.min(order.quantity - executedQty, remainingAskQty);
+            if (ask.price <= order.price && executedQty < order.quantity && remainingAskQty > 0n) {
+                const wanted = order.quantity - executedQty;
+                const filledQty = wanted < remainingAskQty ? wanted : remainingAskQty;
                 executedQty += filledQty;
                 ask.filled += filledQty;
                 fills.push({
-                    price: ask.price.toString(),
+                    price: ask.price,
                     qty: filledQty,
+                    quoteAmount: notional(ask.price, filledQty),
+                    makerRemaining: remainingAskQty,
                     tradeId: this.lastTradeId++,
                     otherUserId: ask.userId,
                     markerOrderId: ask.orderId
@@ -99,9 +103,9 @@ export class Orderbook {
         };
     }
 
-    matchBids(order: Order): { fills: Fill[], executedQty: number } {
+    matchBids(order: Order): { fills: Fill[], executedQty: bigint } {
         const fills: Fill[] = [];
-        let executedQty = 0;
+        let executedQty = 0n;
         console.log("Matching of Bids Started")
 
         for (let i = 0; i < this.bids.length; i++) {
@@ -111,13 +115,16 @@ export class Orderbook {
             }
 
             const remainingBidQty = bid.quantity - bid.filled;
-            if (bid.price >= order.price && executedQty < order.quantity && remainingBidQty > 0) {
-                const amountRemaining = Math.min(order.quantity - executedQty, remainingBidQty);
+            if (bid.price >= order.price && executedQty < order.quantity && remainingBidQty > 0n) {
+                const wanted = order.quantity - executedQty;
+                const amountRemaining = wanted < remainingBidQty ? wanted : remainingBidQty;
                 executedQty += amountRemaining;
                 bid.filled += amountRemaining;
                 fills.push({
-                    price: bid.price.toString(),
+                    price: bid.price,
                     qty: amountRemaining,
+                    quoteAmount: notional(bid.price, amountRemaining),
+                    makerRemaining: remainingBidQty,
                     tradeId: this.lastTradeId++,
                     otherUserId: bid.userId,
                     markerOrderId: bid.orderId
@@ -141,58 +148,23 @@ export class Orderbook {
     }
 
     getDepth() {
-        const bids: [string, string][] = [];
-        const asks: [string, string][] = [];
-
-        const bidsObj: { [key: string]: number } = {};
-        const asksObj: { [key: string]: number } = {};
-
-        for (let i = 0; i < this.bids.length; i++) {
-            const order = this.bids[i];
-            if (!order) {
-                throw new Error("Invalid bid");
+        // Remaining quantity per price level, formatted for the API edge.
+        const levels = (orders: Order[]): [string, string][] => {
+            const totals = new Map<bigint, bigint>();
+            for (const order of orders) {
+                totals.set(order.price, (totals.get(order.price) ?? 0n) + order.quantity - order.filled);
             }
-            if (!bidsObj[order.price]) {
-                bidsObj[order.price] = 0;
-            }
-            // @ts-ignore 
-            bidsObj[order.price] += (order.quantity - order.filled);
-        }
-
-        for (let i = 0; i < this.asks.length; i++) {
-            const order = this.asks[i];
-            if (!order) {
-                throw new Error("Invalid ask");
-            }
-            if (!asksObj[order.price]) {
-                asksObj[order.price] = 0;
-            }
-            // @ts-ignore 
-
-            asksObj[order.price] += (order.quantity - order.filled);
-        }
-
-        for (const price in bidsObj) {
-            // @ts-ignore 
-
-            bids.push([price, bidsObj[price].toString()]);
-        }
-
-        for (const price in asksObj) {
-            // @ts-ignore 
-
-            asks.push([price, asksObj[price].toString()]);
-        }
+            return [...totals]
+                .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+                .map(([price, quantity]) => [formatUnits(price, PRICE_DECIMALS), formatUnits(quantity, QTY_DECIMALS)]);
+        };
 
         return {
-            bids,
-            asks
+            bids: levels(this.bids),
+            asks: levels(this.asks)
         };
     }
 
 
 
-
 }
-
-

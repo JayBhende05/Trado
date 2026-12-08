@@ -19,10 +19,10 @@ export interface AwaitedMessageFromEngine {
     status: "SUCCESS" | "FAILED";
     payload: {
         orderId: string;
-        executedQty: number;
+        executedQty: string;
         fills: {
             price: string;
-            qty: number;
+            qty: string;
             tradeId: number;
         }[];
     }

@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "build": "npx tsc -b",
     "start": "node build/server.js",
     "dev": "npm run build && node build/server.js",
@@ -18,5 +18,8 @@
     "@types/redis": "^4.0.11",
     "express": "^4.19.2",
     "redis": "^6.1.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.12"
   }
 }

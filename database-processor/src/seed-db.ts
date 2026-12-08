@@ -20,9 +20,9 @@ async function initializeDB() {
             trade_id BIGINT NOT NULL,
             market VARCHAR(20) NOT NULL,
             side VARCHAR(4) NOT NULL,
-            price DOUBLE PRECISION NOT NULL,
-            quantity DOUBLE PRECISION NOT NULL,
-            quote_quantity DOUBLE PRECISION NOT NULL,
+            price_e4 BIGINT NOT NULL,          -- price x 10^4
+            quantity_e8 BIGINT NOT NULL,       -- quantity x 10^8
+            quote_quantity_e2 BIGINT NOT NULL, -- quote amount in paise
             is_buyer_maker BOOLEAN NOT NULL
         );
 
@@ -31,8 +31,8 @@ async function initializeDB() {
         CREATE TABLE prices (
             time TIMESTAMPTZ NOT NULL,
             market VARCHAR(20) NOT NULL,
-            price DOUBLE PRECISION NOT NULL,
-            volume DOUBLE PRECISION NOT NULL,
+            price_e4 BIGINT NOT NULL,
+            volume_e8 BIGINT NOT NULL,
             currency_code VARCHAR(10) NOT NULL
         );
 

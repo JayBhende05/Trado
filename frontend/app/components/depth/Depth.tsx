@@ -9,6 +9,7 @@ import { updateOrderBook } from "@/app/utils/updateOrderBook";
 import { B24hrTicker, BTrades } from "@/app/utils/types";
 import OrderBook from "../OrderBook";
 import TradesBook from "../TradesBook";
+import { quoteValue } from "@/app/utils/money";
 
 export function Depth({ market }: { market: string }) {
   const [bids, setBids] = useState<[string, string][]>();
@@ -302,7 +303,7 @@ function mapWsTradeToBTrade(ws: any): BTrades {
     id: ws.t,
     price: ws.p,
     qty: ws.q,
-    quoteQty: (Number(ws.p) * Number(ws.q)).toString(),
+    quoteQty: quoteValue(ws.p, ws.q),
     time: ws.T,
     isBuyerMaker: ws.m,
     isBestMatch: ws.M,

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import axios from "axios";
+import { quoteValue } from "../utils/money";
 
 export function SwapUI({ market }: {market: string}) {
     const [amount, setAmount] = useState('');
@@ -21,8 +22,8 @@ export function SwapUI({ market }: {market: string}) {
         try {
             const response = await axios.post("http://localhost:3001/api/v1/order", {
                 userId,
-                price: Number(price),
-                quantity: Number(quantity),
+                price,
+                quantity,
                 side,
                 market: wsMarket
             });
@@ -92,7 +93,7 @@ export function SwapUI({ market }: {market: string}) {
 
 
       <div className="text-right text-xs text-gray-500">
-        ≈ {(Number(price || 0) * Number(quantity || 0)).toFixed(2)} USDC
+        ≈ {quoteValue(price, quantity)} USDC
       </div>
 
 

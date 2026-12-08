@@ -2,20 +2,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import request from "supertest";
 import express from "express";
 
-import { RedisManger } from "../src/RedisManger.js";
+// vi.mock is hoisted above everything, so the mock fn must be hoisted too.
+const { sendAndAwaitMock } = vi.hoisted(() => ({ sendAndAwaitMock: vi.fn() }));
 
-
-
-const sendAndAwaitMock = vi.fn();
-
-const getInstanceMock = vi.fn(() => ({
-    sendAndAwait: sendAndAwaitMock
-}));
-
-
-vi.mock("../RedisManger.js", () => ({
-    RedisManger: {
-        getInstance: getInstanceMock
+// Same file the router imports ("../RedisManger.js" from src/routes).
+vi.mock("../src/RedisManger.js", () => ({
+    RedisManager: {
+        getInstance: () => ({ sendAndAwait: sendAndAwaitMock })
     }
 }));
 
@@ -71,13 +64,23 @@ describe("POST /order", () => {
                 type: "CREATE_ORDER",
                 data: {
                     userId: "01",
-                    price: 120,
-                    quantity: 10,
+                    price: "120",
+                    quantity: "10",
                     side: "BUY",
                     market: "BTCUSDT"
                 }
             });
 
+    });
+
+    it("rejects amounts with too much precision instead of rounding them", async () => {
+
+        const response = await request(app)
+            .post("/order")
+            .send({ userId: "1", price: 0.1 + 0.2, quantity: "1", side: "BUY", market: "BTC_USDT" });
+
+        expect(response.status).toBe(400);
+        expect(sendAndAwaitMock).not.toHaveBeenCalled();
     });
 
 });
